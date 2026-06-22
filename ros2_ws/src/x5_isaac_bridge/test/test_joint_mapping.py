@@ -14,6 +14,7 @@ from x5_isaac_bridge.joint_mapping import (
     mirror_command_from_joint_positions,
     mirror_command_from_robot_status,
 )
+from x5_isaac_bridge.udp_joint_stream import decode_mirror_command, encode_mirror_command
 
 
 class Stamp:
@@ -58,6 +59,19 @@ class JointMappingTest(unittest.TestCase):
         sink.apply(command)
         self.assertIs(sink.last_command, command)
         self.assertEqual(sink.history, [command])
+
+    def test_udp_round_trip_preserves_mirror_command(self):
+        command = mirror_command_from_joint_positions(
+            [0, 1, 2, 3, 4, 5, 0.4],
+            stamp_sec=56,
+            stamp_nanosec=78,
+        )
+        decoded = decode_mirror_command(encode_mirror_command(command, sequence=9))
+        self.assertEqual(decoded.joint_names, command.joint_names)
+        self.assertEqual(decoded.joint_positions, command.joint_positions)
+        self.assertEqual(decoded.raw_gripper_position, command.raw_gripper_position)
+        self.assertEqual(decoded.stamp_sec, 56)
+        self.assertEqual(decoded.stamp_nanosec, 78)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ setup(
     entry_points={
         "console_scripts": [
             "x5_isaac_mirror = x5_isaac_bridge.ros_mirror_node:main",
+            "x5_status_udp_bridge = x5_isaac_bridge.udp_status_bridge:main",
         ],
     },
 )

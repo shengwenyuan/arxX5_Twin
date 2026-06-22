@@ -3,6 +3,9 @@ ARX_X5/
 ARX_Model/
 UMI-3D-Hardware/
 
+# data files
+data/
+
 # OS and editor files
 .DS_Store
 Thumbs.db
