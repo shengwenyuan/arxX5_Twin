@@ -18,6 +18,8 @@ def encode_mirror_command(command: MirrorCommand, *, sequence: int | None = None
         "joint_names": list(command.joint_names),
         "joint_positions": list(command.joint_positions),
         "raw_gripper_position": command.raw_gripper_position,
+        "gripper_joint_names": list(command.gripper_joint_names),
+        "gripper_joint_positions": list(command.gripper_joint_positions),
         "raw_joint_positions": list(command.raw_joint_positions),
         "stamp_sec": command.stamp_sec,
         "stamp_nanosec": command.stamp_nanosec,

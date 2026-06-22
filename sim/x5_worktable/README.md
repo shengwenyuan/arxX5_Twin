@@ -25,3 +25,8 @@ Then open `sim/x5_worktable/scenes/x5_worktable.usd` in Isaac Sim and verify:
 - `joint7` and `joint8` move symmetrically and in the expected visual direction.
 - STL visual collision is acceptable for the next milestone, or marked for later
   simplification.
+
+Live mirror note: the normal X5-2023 digital twin applies only `joint1..joint6`.
+The simulated gripper joints are left untouched unless
+`--enable-gripper-mirror` is explicitly passed for an isolated mapping
+experiment.

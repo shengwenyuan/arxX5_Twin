@@ -190,7 +190,7 @@ source /home/yanziwei/swy/arx_twin/ARX_X5/ROS2/X5_ws/install/setup.bash
 
 - `X5A` 是资产包命名；导入后仍要用 X5-2023 实物关节方向和外观做一次核对。
 - URDF 关节限位过宽，不能作为真实控制安全边界。
-- 夹爪真实控制未对齐，mirror 第一版不要依赖夹爪命令闭环。
+- 夹爪真实控制未对齐；当前 `+0.05` 可闭合，负向命令更像释放/降低保持力，真实开口会受 arm/controller 松弛影响。mirror 第一版只镜像 6 个 arm joints，不启用 Isaac gripper live mirror。
 - 视觉 STL 可能不适合作为最终 collision，需要在 Isaac 中简化。
 - 当前只允许只读 mirror，不写真实 `/arm_cmd`。
 
