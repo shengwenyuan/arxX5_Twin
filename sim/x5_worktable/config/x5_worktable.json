@@ -1,0 +1,72 @@
+{
+  "isaac_version": "5.1.0",
+  "robot": {
+    "name": "x5_2023",
+    "urdf": "assets/x5/urdf/x5_2023_real_mesh.urdf",
+    "usd": "assets/x5/usd/x5_2023.usd",
+    "prim_path": "/World/X5",
+    "scene_position": [0.08, -0.18, 0.4],
+    "fixed_base": true,
+    "merge_fixed_joints": false,
+    "convex_decomp": false,
+    "import_inertia_tensor": true,
+    "distance_scale": 1.0,
+    "arm_joint_names": ["joint1", "joint2", "joint3", "joint4", "joint5", "joint6"],
+    "gripper_joint_names": ["joint7", "joint8"],
+    "home_joint_positions": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  },
+  "scene": {
+    "usd": "sim/x5_worktable/scenes/x5_worktable.usd",
+    "world_prim": "/World",
+    "physics_prim": "/World/physicsScene",
+    "stage_units_in_meters": 1.0,
+    "up_axis": "z",
+    "ground": {
+      "prim_path": "/World/Ground",
+      "size": 3.0,
+      "z": 0.0,
+      "color": [0.42, 0.44, 0.46]
+    },
+    "table": {
+      "prim_path": "/World/Table",
+      "size": [0.9, 0.65, 0.05],
+      "position": [0.28, 0.0, 0.375],
+      "leg_size": [0.04, 0.04, 0.35],
+      "leg_inset": 0.07,
+      "color": [0.55, 0.58, 0.54]
+    },
+    "objects": [
+      {
+        "prim_path": "/World/Objects/BlockA",
+        "type": "cube",
+        "size": [0.045, 0.045, 0.045],
+        "position": [0.42, -0.12, 0.425],
+        "color": [0.85, 0.18, 0.12]
+      },
+      {
+        "prim_path": "/World/Objects/BlockB",
+        "type": "cube",
+        "size": [0.04, 0.06, 0.035],
+        "position": [0.5, 0.08, 0.4175],
+        "color": [0.1, 0.45, 0.8]
+      },
+      {
+        "prim_path": "/World/Objects/CylinderA",
+        "type": "cylinder",
+        "radius": 0.028,
+        "height": 0.06,
+        "position": [0.35, 0.13, 0.43],
+        "color": [0.92, 0.65, 0.18]
+      }
+    ],
+    "light": {
+      "prim_path": "/World/DistantLight",
+      "intensity": 700.0,
+      "angle": 0.35
+    },
+    "camera": {
+      "eye": [1.15, -1.0, 0.85],
+      "target": [0.32, 0.0, 0.35]
+    }
+  }
+}
