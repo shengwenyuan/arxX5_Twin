@@ -1,0 +1,86 @@
+# Nested repositories cloned into this workspace
+ARX_X5/
+ARX_Model/
+UMI-3D-Hardware/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+.venv/
+venv/
+env/
+ENV/
+pip-wheel-metadata/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# C/C++ and build outputs
+build/
+dist/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+*.exe
+
+# ROS / colcon / catkin
+install/
+log/
+devel/
+.catkin_tools/
+.colcon/
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Runtime logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.pid
+*.seed
+*.stackdump
+
+# Robotics data and large generated captures
+*.bag
+*.db3
+*.mcap
+*.pcd
+*.ply
+*.npz
+*.npy
+*.h5
+*.hdf5
+
+# Isaac Sim / simulation caches
+kit/cache/
+ov/
+_build/
+.cache/
+.nucleus/
