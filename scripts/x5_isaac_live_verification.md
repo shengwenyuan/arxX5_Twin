@@ -11,6 +11,44 @@ Use `ROS_DOMAIN_ID=90` in every ROS terminal.
 Use this wrapper to avoid repeating terminal setup. Each command writes stdout
 and stderr to `data/live_verification_logs/current/*.log`.
 
+Recommended D435/mount preview flow:
+
+```zsh
+cd /home/yanziwei/swy/arx_twin
+
+# Terminal A: CAN + ROS controller + /arm_status verification + ROS-to-UDP bridge.
+scripts/x5_isaac_live_verification.sh bringup
+
+# Terminal B: refresh D435 mount/camera prims, then open the Isaac UDP mirror.
+scripts/x5_isaac_live_verification.sh isaac
+
+# Terminal C, optional and only after the mirror is healthy.
+scripts/x5_isaac_live_verification.sh gravity
+```
+
+`bringup` keeps supervising CAN, the ROS controller, and the UDP bridge until
+you stop it with `Ctrl-C`. It asks `sudo` once before starting CAN because the
+CAN helper manages `slcand` and `can1`.
+
+`isaac` runs `sim/x5_worktable/scripts/add_x5_d435_sensor.py --headless` before
+launching the mirror, so the D435 mount visual in
+`UMI-3D-Hardware/3d_print_STL/arx/arx_d435_45mm_4height.STL` is refreshed in
+`sim/x5_worktable/scenes/x5_worktable.usd`. Calibration YAMLs can stay missing;
+the script derives the color optical frame from the rendered D435 body transform
+in `sim/x5_worktable/config/x5_worktable.json`.
+The mount panel is rotated `-90 deg` around Z to face the gripper direction.
+Its current translation starts from the mount/link6 mesh hole centers and then
+keeps the visually verified manual adjustment from the real mounted frame.
+The camera body uses `assets/x5/meshes/realsense/d435.dae` with the inspected
+local transform that puts the lens toward the gripper ends and seats the body
+on the middle screw-hole pair. The fallback color optical frame uses the
+official RealSense D435 visual origin and color offset, so the USD camera follows
+that same visible body pose until real calibration extrinsics are provided.
+Use `scripts/x5_isaac_live_verification.sh patch_d435` when you only want to
+refresh the USD without opening Isaac.
+
+The older split-terminal commands are still available:
+
 ```zsh
 cd /home/yanziwei/swy/arx_twin
 
@@ -20,6 +58,14 @@ scripts/x5_isaac_live_verification.sh status 10
 scripts/x5_isaac_live_verification.sh udp_bridge
 scripts/x5_isaac_live_verification.sh isaac
 scripts/x5_isaac_live_verification.sh gravity
+```
+
+`bringup` options:
+
+```zsh
+scripts/x5_isaac_live_verification.sh bringup --status-seconds 15
+scripts/x5_isaac_live_verification.sh bringup --controller-wait 12
+scripts/x5_isaac_live_verification.sh bringup --no-can
 ```
 
 `gravity` asks for `RUN` before publishing `/arx_joy`. Isaac is launched without

@@ -26,7 +26,9 @@ Commands:
   controller                  Launch the real arm ROS controller
   status [seconds]            Echo one /arm_status and measure hz, default 10s
   udp_bridge                  Forward /arm_status to localhost UDP
-  isaac [extra args...]       Launch Isaac UDP mirror; gripper mirror is off unless --enable-gripper-mirror is passed
+  bringup [args...]           Start CAN, controller, status check, and UDP bridge in one supervised terminal
+  patch_d435                  Refresh the D435 mount/camera prims in the worktable USD
+  isaac [extra args...]       Patch D435, then launch Isaac UDP mirror; gripper mirror is off unless --enable-gripper-mirror is passed
   gravity [--yes]             Switch to gravity compensation after RUN confirmation
   gripper_monitor [args...]   Run read-only gripper monitor with logs
   gripper_probe [args...]     Run gripper probe; existing script asks for RUN
@@ -46,8 +48,17 @@ Typical terminals:
   $0 controller
   $0 status 10
   $0 udp_bridge
+  $0 bringup
   $0 isaac
   $0 gravity
+
+Bringup options:
+  --status-seconds N          Measure /arm_status hz for N seconds, default 10
+  --controller-wait N         Wait N seconds after starting controller before status check, default 8
+  --no-can                    Skip starting CAN if it is already supervised elsewhere
+
+Isaac options:
+  --skip-d435-patch           Launch mirror without refreshing D435 prims first
 EOF
 }
 
@@ -114,8 +125,15 @@ cmd_status() {
   local seconds="${1:-10}"
   log_to status
   source_ros_arx
-  echo "echoing one /arm_status message"
-  ros2 topic echo /arm_status --once
+  echo "echoing one /arm_status message, timeout ${seconds}s"
+  set +e
+  timeout "$seconds" ros2 topic echo /arm_status --once
+  local echo_code=$?
+  set -e
+  if [[ "$echo_code" -ne 0 ]]; then
+    echo "failed to receive one /arm_status message within ${seconds}s"
+    exit "$echo_code"
+  fi
   echo
   echo "measuring /arm_status for ${seconds}s"
   set +e
@@ -137,8 +155,7 @@ cmd_udp_bridge() {
     -p log_every_n:="$LOG_EVERY_N"
 }
 
-cmd_isaac() {
-  log_to isaac
+clear_ros_env_for_isaac() {
   warn_conda
   cd "$ISAAC_ROOT"
   unset PYTHONPATH
@@ -148,12 +165,159 @@ cmd_isaac() {
   unset ROS_PACKAGE_PATH
   unset ROS_DISTRO
   unset RMW_IMPLEMENTATION
+}
+
+cmd_patch_d435() {
+  log_to patch_d435
+  clear_ros_env_for_isaac
+  ./python.sh "$REPO_ROOT/sim/x5_worktable/scripts/add_x5_d435_sensor.py" --headless "$@"
+}
+
+cmd_isaac() {
+  local patch_d435=1
+  local isaac_args=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --skip-d435-patch)
+        patch_d435=0
+        shift
+        ;;
+      *)
+        isaac_args+=("$1")
+        shift
+        ;;
+    esac
+  done
+
+  log_to isaac
+  clear_ros_env_for_isaac
+  if [[ "$patch_d435" -eq 1 ]]; then
+    ./python.sh "$REPO_ROOT/sim/x5_worktable/scripts/add_x5_d435_sensor.py" --headless
+  fi
   ./python.sh "$REPO_ROOT/sim/x5_worktable/scripts/run_x5_isaac_mirror.py" \
     --transport udp \
     --udp-bind-host "$UDP_HOST" \
     --udp-port "$UDP_PORT" \
     --log-every-n "$LOG_EVERY_N" \
-    "$@"
+    "${isaac_args[@]}"
+}
+
+BRINGUP_PIDS=()
+BRINGUP_NAMES=()
+
+start_supervised_command() {
+  local name="$1"
+  shift
+  echo "starting $name..."
+  setsid "$0" "$name" "$@" &
+  local pid=$!
+  BRINGUP_PIDS+=("$pid")
+  BRINGUP_NAMES+=("$name")
+  echo "$name supervisor pid: $pid"
+}
+
+stop_bringup_children() {
+  if [[ "${#BRINGUP_PIDS[@]}" -eq 0 ]]; then
+    return
+  fi
+
+  echo "stopping supervised processes..."
+  for pid in "${BRINGUP_PIDS[@]}"; do
+    kill -TERM "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+  done
+  sleep 1
+  for pid in "${BRINGUP_PIDS[@]}"; do
+    kill -KILL "-$pid" 2>/dev/null || kill -KILL "$pid" 2>/dev/null || true
+  done
+  for pid in "${BRINGUP_PIDS[@]}"; do
+    wait "$pid" 2>/dev/null || true
+  done
+}
+
+interrupt_bringup() {
+  trap - EXIT INT TERM
+  stop_bringup_children
+  exit 130
+}
+
+cmd_bringup() {
+  local status_seconds=10
+  local controller_wait=8
+  local start_can=1
+
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --status-seconds)
+        if [[ "$#" -lt 2 ]]; then
+          echo "--status-seconds requires a value"
+          exit 2
+        fi
+        status_seconds="$2"
+        shift 2
+        ;;
+      --controller-wait)
+        if [[ "$#" -lt 2 ]]; then
+          echo "--controller-wait requires a value"
+          exit 2
+        fi
+        controller_wait="$2"
+        shift 2
+        ;;
+      --no-can)
+        start_can=0
+        shift
+        ;;
+      *)
+        echo "unknown bringup argument: $1"
+        exit 2
+        ;;
+    esac
+  done
+
+  log_to bringup
+  echo "bringup will supervise CAN, controller, and UDP bridge."
+  echo "logs directory: $LOG_DIR"
+  echo "stop this command with Ctrl-C to stop the supervised processes."
+
+  trap stop_bringup_children EXIT
+  trap interrupt_bringup INT TERM
+
+  if [[ "$start_can" -eq 1 ]]; then
+    echo "validating sudo for CAN setup; this may ask for your password."
+    sudo -v
+    start_supervised_command can
+    sleep 2
+  fi
+
+  start_supervised_command controller
+  echo "waiting ${controller_wait}s for ROS controller startup..."
+  sleep "$controller_wait"
+
+  echo "verifying /arm_status before starting UDP bridge..."
+  "$0" status "$status_seconds"
+
+  start_supervised_command udp_bridge
+
+  echo
+  echo "bringup ready:"
+  echo "  CAN/controller/UDP logs: $LOG_DIR"
+  echo "  now run in another terminal: $0 isaac"
+  echo "  optional after Isaac is healthy: $0 gravity"
+  echo
+
+  while true; do
+    local i=0
+    for pid in "${BRINGUP_PIDS[@]}"; do
+      if ! kill -0 "$pid" 2>/dev/null; then
+        local name="${BRINGUP_NAMES[$i]}"
+        echo "supervised process exited: $name pid=$pid"
+        wait "$pid" || true
+        exit 1
+      fi
+      i=$((i + 1))
+    done
+    sleep 2
+  done
 }
 
 cmd_gravity() {
@@ -231,6 +395,8 @@ main() {
     controller) cmd_controller "$@" ;;
     status) cmd_status "$@" ;;
     udp_bridge) cmd_udp_bridge "$@" ;;
+    bringup) cmd_bringup "$@" ;;
+    patch_d435) cmd_patch_d435 "$@" ;;
     isaac) cmd_isaac "$@" ;;
     gravity) cmd_gravity "$@" ;;
     gripper_monitor) cmd_gripper_monitor "$@" ;;

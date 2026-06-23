@@ -80,8 +80,8 @@
       "rotation_rpy_deg": [0.0, 0.0, -90.0]
     },
     "mount_alignment": {
-      "source": "mesh_holes",
-      "manual_y_delta_m": -0.0465,
+      "source": "mesh_holes_plus_visual_adjustment",
+      "manual_delta_m": [-0.0465, 0.0, 0.0],
       "mount_center_hole_m": [0.0285, 0.003, 0.054],
       "mount_flange_holes_m": [[0.006, 0.00975, 0.048076], [0.051, 0.00975, 0.048076]],
       "link6_flange_holes_m": [[0.06055, 0.0225, 0.02482], [0.06055, -0.0225, 0.02482]]
@@ -105,12 +105,10 @@
     "color_frame": "x5_d435_color_optical_frame",
     "depth_frame": "x5_d435_depth_optical_frame",
     "color_optical_transform": {
-      "translation": [0.0, 0.0, 0.0],
-      "rotation_rpy_deg": [0.0, 0.0, 0.0]
+      "source": "d435_body_visual"
     },
     "depth_from_color_transform": {
-      "translation": [0.0, 0.0, 0.0],
-      "rotation_rpy_deg": [0.0, 0.0, 0.0]
+      "source": "d435_color_to_depth_optical"
     },
     "camera": {
       "prim_name": "x5_d435_rgbd_camera",
