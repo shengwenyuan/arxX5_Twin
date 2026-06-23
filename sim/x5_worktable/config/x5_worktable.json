@@ -68,5 +68,58 @@
       "eye": [1.15, -1.0, 0.85],
       "target": [0.32, 0.0, 0.35]
     }
+  },
+  "wrist_camera": {
+    "enabled": true,
+    "parent_link": "link6",
+    "mount_link": "x5_d435_mount_link",
+    "mount_mesh": "UMI-3D-Hardware/3d_print_STL/arx/arx_d435_45mm_4height.STL",
+    "mount_mesh_scale": 0.001,
+    "mount_link_transform": {
+      "translation": [0.0043, 0.0285, -0.023256],
+      "rotation_rpy_deg": [0.0, 0.0, -90.0]
+    },
+    "mount_alignment": {
+      "source": "mesh_holes",
+      "manual_y_delta_m": -0.0465,
+      "mount_center_hole_m": [0.0285, 0.003, 0.054],
+      "mount_flange_holes_m": [[0.006, 0.00975, 0.048076], [0.051, 0.00975, 0.048076]],
+      "link6_flange_holes_m": [[0.06055, 0.0225, 0.02482], [0.06055, -0.0225, 0.02482]]
+    },
+    "mount_mesh_transform": {
+      "translation": [0.0, 0.0, 0.0],
+      "rotation_rpy_deg": [0.0, 0.0, 0.0]
+    },
+    "body": {
+      "prim_name": "x5_d435_body",
+      "asset_mesh": "assets/x5/meshes/realsense/d435.dae",
+      "asset_scale": 1.0,
+      "asset_origin": "center",
+      "translation": [0.03, 0.036, 0.108],
+      "rotation_rpy_deg": [-90.0, 180.0, 0.0],
+      "color": [0.55, 0.56, 0.54],
+      "mount_screw_pair": "middle"
+    },
+    "extrinsics_yaml": "data/calibration/x5_d435_extrinsics_link6_latest.yaml",
+    "intrinsics_yaml": "data/calibration/x5_d435_intrinsics_latest.yaml",
+    "color_frame": "x5_d435_color_optical_frame",
+    "depth_frame": "x5_d435_depth_optical_frame",
+    "color_optical_transform": {
+      "translation": [0.0, 0.0, 0.0],
+      "rotation_rpy_deg": [0.0, 0.0, 0.0]
+    },
+    "depth_from_color_transform": {
+      "translation": [0.0, 0.0, 0.0],
+      "rotation_rpy_deg": [0.0, 0.0, 0.0]
+    },
+    "camera": {
+      "prim_name": "x5_d435_rgbd_camera",
+      "resolution": [1280, 720],
+      "horizontal_aperture_mm": 20.955,
+      "focal_length_mm": 18.0,
+      "vertical_aperture_mm": 11.785,
+      "clipping_range": [0.01, 5.0],
+      "focus_distance": 0.6
+    }
   }
 }
